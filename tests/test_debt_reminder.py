@@ -165,10 +165,10 @@ def test_fetch_fx_rate_uses_live_value_on_success(monkeypatch):
 
 
 def test_payday_summary_after_gloan_c():
-    msg = dr.format_payday_summary(date(2026, 12, 28), CONFIG["debts"], CONFIG["bills"], 15.73)
-    assert "Para sa Ene 2027" in msg
+    msg = dr.format_payday_summary(date(2027, 1, 28), CONFIG["debts"], CONFIG["bills"], 15.73)
+    assert "Para sa Peb 2027" in msg
     assert "GCash GLoan C" not in msg
-    assert "Debt-free sa loob ng 23 buwan (Nob 2028)." in msg
+    assert "Debt-free sa loob ng 22 buwan (Nob 2028)." in msg
 
 
 def test_grab_paylater_alert_on_4th_and_7th():
