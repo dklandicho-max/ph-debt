@@ -66,10 +66,11 @@ def names(items):
     return {i["name"] for i in items}
 
 
-def test_gloan_c_active_through_december_only():
+def test_gloan_c_paid_off_after_november():
     debts = CONFIG["debts"]
-    assert "GCash GLoan C" in names(dr.get_active_debts(debts, date(2026, 12, 1)))
-    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2027, 1, 1)))
+    assert "GCash GLoan C" in names(dr.get_active_debts(debts, date(2026, 11, 1)))
+    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2026, 12, 1)))
+    assert dr.build_messages(CONFIG, date(2026, 12, 8), lambda f: 15.73) == []
 
 
 def test_due_day_30_clamps_to_end_of_february():
@@ -92,9 +93,12 @@ def test_alert_three_days_before_gloan_c():
 
 
 def test_alert_on_due_day_and_last_payment_flag():
-    msgs = dr.build_messages(CONFIG, date(2026, 12, 11), lambda f: 15.73)
+    cfg = {"payday_window": [26, 27, 28], "fx_fallback_php_per_myr": 15.73, "remind_days_before": 3,
+           "debts": [{"name": "Loan X", "amount": 100, "currency": "PHP", "due_day": 11, "ends": "2026-12"}],
+           "bills": []}
+    msgs = dr.build_messages(cfg, date(2026, 12, 11), lambda f: 15.73)
     assert "Due NGAYONG ARAW" in msgs[0]
-    assert "GCash GLoan C" in msgs[0] and "HULING BAYAD" in msgs[0]
+    assert "Loan X" in msgs[0] and "HULING BAYAD" in msgs[0]
 
 
 def test_first_of_month_bills_due_today():
@@ -110,7 +114,7 @@ def test_payday_sends_alert_and_summary():
     assert "Marvin" in msgs[0] and "Nob 29" in msgs[0]
     summary = msgs[1]
     assert "Para sa Dis 2026" in summary
-    assert "GCash GLoan C" in summary and "HULING BAYAD" in summary
+    assert "GCash GLoan C" not in summary
     assert "Zoom therapy" in summary
 
 
