@@ -111,7 +111,7 @@ def test_first_of_month_bills_due_today():
 def test_payday_sends_alert_and_summary():
     # 2026-11-26 is a Thursday (payday). Nov 29 is 3 days later: Marvin, SMART, CelcomDigi.
     msgs = dr.build_messages(CONFIG, date(2026, 11, 26), lambda f: 15.73)
-    assert len(msgs) == 2
+    assert len(msgs) == 3  # due alert, payday summary, savings transfer
     assert "Marvin" in msgs[0] and "Nob 29" in msgs[0]
     summary = msgs[1]
     assert "Para sa Dis 2026" in summary
@@ -182,3 +182,24 @@ def test_variable_amount_not_counted_in_summary_total():
     item = {"name": "X", "currency": "MYR", "due_day": 7}
     assert dr.to_myr(item, 15.48) == 0.0
     assert dr.fmt_amount(item) == "tingnan ang halaga sa app"
+
+
+def test_savings_transfer_on_payday_dec_2026():
+    msgs = dr.build_messages(CONFIG, date(2026, 12, 28), lambda f: 15.48)
+    transfer = msgs[-1]
+    assert "Unahin ang ipon" in transfer
+    assert "GSave" in transfer and "₱500.00" in transfer
+    assert "Maya Savings" not in transfer
+
+
+def test_savings_transfer_from_march_2027():
+    msgs = dr.build_messages(CONFIG, date(2027, 3, 26), lambda f: 15.48)
+    transfer = msgs[-1]
+    for n in ("GSave", "Maya Savings", "Maribank"):
+        assert n in transfer
+    assert "Kabuuan: ₱4,800.00" in transfer
+
+
+def test_no_savings_message_off_payday():
+    msgs = dr.build_messages(CONFIG, date(2026, 12, 4), lambda f: 15.48)
+    assert all("Unahin ang ipon" not in m for m in msgs)

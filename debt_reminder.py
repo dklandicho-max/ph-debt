@@ -181,6 +181,23 @@ def format_payday_summary(today: date, debts: list[dict], bills: list[dict],
     return "\n".join(lines)
 
 
+def format_savings_transfer(today: date, savings: list[dict]) -> str | None:
+    """Payday nudge: move savings first, before spending."""
+    active = [s for s in savings if is_active_in_month(s, today.year, today.month)]
+    if not active:
+        return None
+    lines = ["💸 Unahin ang ipon — ilipat ngayong payday:"]
+    for s in active:
+        line = f"• {s['name']} — {fmt_amount(s)}"
+        if s.get("note"):
+            line += f"\n   ↳ {s['note']}"
+        lines.append(line)
+    php = sum(s["amount"] for s in active if s["currency"] == "PHP")
+    if php:
+        lines += ["", f"Kabuuan: ₱{php:,.2f}. Ang matira, iyon ang panggastos. 💪"]
+    return "\n".join(lines)
+
+
 def build_messages(config: dict, today: date, php_per_myr_fn=None) -> list[str]:
     debts = config.get("debts", [])
     bills = config.get("bills", [])
@@ -198,6 +215,9 @@ def build_messages(config: dict, today: date, php_per_myr_fn=None) -> list[str]:
     if today == payday:
         fx = (php_per_myr_fn or fetch_fx_rate)(config["fx_fallback_php_per_myr"])
         messages.append(format_payday_summary(today, debts, bills, fx))
+        transfer = format_savings_transfer(today, config.get("savings", []))
+        if transfer:
+            messages.append(transfer)
     return messages
 
 
