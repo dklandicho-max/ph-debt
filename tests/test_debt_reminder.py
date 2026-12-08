@@ -66,11 +66,11 @@ def names(items):
     return {i["name"] for i in items}
 
 
-def test_gloan_c_skips_december_last_payment_january():
+def test_gloan_c_last_payment_december_29():
     debts = CONFIG["debts"]
-    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2026, 12, 1)))
-    assert "GCash GLoan C" in names(dr.get_active_debts(debts, date(2027, 1, 1)))
-    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2027, 2, 1)))
+    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2026, 11, 1)))
+    assert "GCash GLoan C" in names(dr.get_active_debts(debts, date(2026, 12, 1)))
+    assert "GCash GLoan C" not in names(dr.get_active_debts(debts, date(2027, 1, 1)))
     assert dr.build_messages(CONFIG, date(2026, 12, 8), lambda f: 15.73) == []
 
 
@@ -88,9 +88,9 @@ def test_quarterly_therapy_months():
 
 
 def test_alert_three_days_before_gloan_c():
-    msgs = dr.build_messages(CONFIG, date(2027, 1, 8), lambda f: 15.73)
-    assert len(msgs) == 1
-    assert "GCash GLoan C" in msgs[0] and "Ene 11" in msgs[0] and "HULING BAYAD" in msgs[0]
+    msgs = dr.build_messages(CONFIG, date(2026, 12, 26), lambda f: 15.73)
+    assert "GCash GLoan C" in msgs[0] and "Dis 29" in msgs[0] and "HULING BAYAD" in msgs[0]
+    assert dr.build_messages(CONFIG, date(2027, 1, 8), lambda f: 15.73) == []
 
 
 def test_alert_on_due_day_and_last_payment_flag():
@@ -115,7 +115,7 @@ def test_payday_sends_alert_and_summary():
     assert "Marvin" in msgs[0] and "Nob 29" in msgs[0]
     summary = msgs[1]
     assert "Para sa Dis 2026" in summary
-    assert "GCash GLoan C" not in summary
+    assert "GCash GLoan C" in summary
     assert "Zoom therapy" in summary
 
 
